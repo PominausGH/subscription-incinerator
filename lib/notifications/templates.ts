@@ -584,3 +584,97 @@ export function getVerifyEmailTemplate(params: { token: string }) {
 
   return { subject, html }
 }
+
+/**
+ * Stripe trial-ending notice for the user's own Subscription Incinerator Premium
+ * trial (customer.subscription.trial_will_end, ~3 days before the first charge).
+ * Not to be confused with getTrialEndingEmailTemplate, which reminds users about
+ * trials of the third-party subscriptions they track.
+ */
+export function getPremiumTrialEndingEmailTemplate(params: {
+  name: string
+  chargeDate: string
+  amount: string
+}) {
+  const name = params.name || 'there'
+  const contactUrl = `${APP_URL}/contact`
+  const subject = `Your Premium trial ends on ${params.chargeDate}: ${params.amount} will be charged`
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Premium trial is ending</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f9fafb;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f9fafb; padding: 40px 20px;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); overflow: hidden;">
+          <tr>
+            <td style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); padding: 40px 30px; text-align: center;">
+              <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;">
+                🔥 Your Premium trial is ending
+              </h1>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding: 40px 30px;">
+              <p style="margin: 0 0 20px; font-size: 16px; line-height: 24px; color: #374151;">
+                Hey ${escapeHtml(name)},
+              </p>
+
+              <p style="margin: 0 0 20px; font-size: 16px; line-height: 24px; color: #374151;">
+                We practise what we preach, so here's your heads-up: your Subscription Incinerator Premium trial ends on
+                <strong>${escapeHtml(params.chargeDate)}</strong>, and your card will then be charged
+                <strong>${escapeHtml(params.amount)}</strong>.
+              </p>
+
+              <p style="margin: 0 0 20px; font-size: 16px; line-height: 24px; color: #374151;">
+                Want to keep Premium? You don't need to do anything.
+              </p>
+
+              <p style="margin: 0 0 24px; font-size: 16px; line-height: 24px; color: #374151;">
+                Don't want it? Reply to this email or send us a message before ${escapeHtml(params.chargeDate)} and we'll cancel it so you're not charged.
+                Your free account and everything you've tracked stays put.
+              </p>
+
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td>
+                    <a href="${contactUrl}" style="display: block; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: 16px; text-align: center; box-shadow: 0 2px 4px rgba(249, 115, 22, 0.2);">
+                      Cancel my trial
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin: 24px 0 0; font-size: 14px; line-height: 20px; color: #6b7280;">
+                The charge will show on your statement as TELALOOM SUBINCIN.
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="background-color: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
+              <p style="margin: 0 0 8px; font-size: 14px; color: #6b7280;">
+                Sent by Subscription Incinerator
+              </p>
+              <p style="margin: 0; font-size: 12px; color: #9ca3af;">
+                You're getting this because you started a Premium trial. It's a one-off billing notice, not marketing.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `
+
+  return { subject, html }
+}

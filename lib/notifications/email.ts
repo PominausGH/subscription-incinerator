@@ -8,6 +8,7 @@ import {
   getVerifyEmailTemplate,
   getCancellationEmailTemplate,
   getPaymentFailedEmailTemplate,
+  getPremiumTrialEndingEmailTemplate,
 } from './templates'
 
 const transporter = nodemailer.createTransport({
@@ -120,6 +121,32 @@ export async function sendPaymentFailedEmail(params: { toEmail: string; name: st
 
   await transporter.sendMail({
     from: process.env.EMAIL_FROM || 'Subscription Incinerator <noreply@subscriptionincinerator.app>',
+    to: params.toEmail,
+    subject: template.subject,
+    html: template.html,
+  })
+}
+
+/**
+ * Heads-up before a Premium trial converts to a paid charge
+ * (customer.subscription.trial_will_end). Replies go to support, so a user can
+ * cancel by replying: there is no self-serve cancel button yet.
+ */
+export async function sendPremiumTrialEndingEmail(params: {
+  toEmail: string
+  name: string
+  chargeDate: string
+  amount: string
+}) {
+  const template = getPremiumTrialEndingEmailTemplate({
+    name: params.name,
+    chargeDate: params.chargeDate,
+    amount: params.amount,
+  })
+
+  await transporter.sendMail({
+    from: process.env.EMAIL_FROM || 'Subscription Incinerator <noreply@subscriptionincinerator.app>',
+    replyTo: process.env.SUPPORT_EMAIL || 'support@subscriptionincinerator.app',
     to: params.toEmail,
     subject: template.subject,
     html: template.html,
