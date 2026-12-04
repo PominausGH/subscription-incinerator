@@ -597,7 +597,7 @@ export function getPremiumTrialEndingEmailTemplate(params: {
   amount: string
 }) {
   const name = params.name || 'there'
-  const contactUrl = `${APP_URL}/contact`
+  const billingUrl = `${APP_URL}/settings#billing`
   const subject = `Your Premium trial ends on ${params.chargeDate}: ${params.amount} will be charged`
 
   const html = `
@@ -638,14 +638,15 @@ export function getPremiumTrialEndingEmailTemplate(params: {
               </p>
 
               <p style="margin: 0 0 24px; font-size: 16px; line-height: 24px; color: #374151;">
-                Don't want it? Reply to this email or send us a message before ${escapeHtml(params.chargeDate)} and we'll cancel it so you're not charged.
-                Your free account and everything you've tracked stays put.
+                Don't want it? Cancel any time before ${escapeHtml(params.chargeDate)} from Settings → Billing and you won't be charged.
+                It takes one click, and your free account and everything you've tracked stays put.
+                Stuck? Just reply to this email and we'll cancel it for you.
               </p>
 
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td>
-                    <a href="${contactUrl}" style="display: block; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: 16px; text-align: center; box-shadow: 0 2px 4px rgba(249, 115, 22, 0.2);">
+                    <a href="${billingUrl}" style="display: block; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: 16px; text-align: center; box-shadow: 0 2px 4px rgba(249, 115, 22, 0.2);">
                       Cancel my trial
                     </a>
                   </td>
