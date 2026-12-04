@@ -10,6 +10,7 @@ jest.mock('@/lib/notifications/email', () => ({
   sendWebhookFailureAlert: jest.fn(),
   sendCancellationEmail: jest.fn(),
   sendPaymentFailedEmail: jest.fn(),
+  sendPremiumTrialEndingEmail: jest.fn(),
 }))
 jest.mock('@/lib/stripe', () => ({
   stripe: {

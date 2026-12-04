@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db/client'
 import { stripe } from '@/lib/stripe'
-import { sendWebhookFailureAlert, sendCancellationEmail, sendPaymentFailedEmail } from '@/lib/notifications/email'
+import {
+  sendWebhookFailureAlert,
+  sendCancellationEmail,
+  sendPaymentFailedEmail,
+  sendPremiumTrialEndingEmail,
+} from '@/lib/notifications/email'
 import Stripe from 'stripe'
 import { clearCardFailures, customerIdOf, expireOpenSessions, recordCardFailure } from '@/lib/stripe-hardening'
+import { formatTrialCharge, formatTrialEndDate } from '@/lib/stripe-trial'
 
 const PRODUCT_SLUG = 'subscription-incinerator'
 
@@ -93,6 +99,39 @@ export async function POST(req: NextRequest) {
             await sendCancellationEmail({ toEmail: user.email, name: user.name ?? 'there' })
           }
         }
+        break
+      }
+
+      case 'customer.subscription.trial_will_end': {
+        // Stripe sends this ~3 days before a trial converts. Warn the user before
+        // the first charge: surprise trial conversions are what get disputed.
+        const subscription = event.data.object as Stripe.Subscription
+        const product = subscription.metadata?.product
+        if (product && product !== PRODUCT_SLUG) {
+          console.log(`Ignoring trial_will_end for other product "${product}": ${subscription.id}`)
+          break
+        }
+        if (subscription.status !== 'trialing' || subscription.cancel_at_period_end || !subscription.trial_end) {
+          console.log(`Skipping trial_will_end for ${subscription.id}: no charge pending`)
+          break
+        }
+        const customerId = customerIdOf(subscription)
+        const user = customerId
+          ? await db.user.findUnique({ where: { stripeCustomerId: customerId } })
+          : null
+        if (!user?.email) {
+          console.log(`Ignoring trial_will_end for non-user customer: ${customerId}`)
+          break
+        }
+        const amount = formatTrialCharge(subscription)
+        if (!amount) throw new Error(`Could not work out the trial charge amount for ${subscription.id}`)
+        await sendPremiumTrialEndingEmail({
+          toEmail: user.email,
+          name: user.name ?? 'there',
+          chargeDate: formatTrialEndDate(subscription.trial_end),
+          amount,
+        })
+        console.log(`Trial-ending notice sent for ${subscription.id}`)
         break
       }
 
