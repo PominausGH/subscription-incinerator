@@ -129,8 +129,8 @@ export async function sendPaymentFailedEmail(params: { toEmail: string; name: st
 
 /**
  * Heads-up before a Premium trial converts to a paid charge
- * (customer.subscription.trial_will_end). Replies go to support, so a user can
- * cancel by replying: there is no self-serve cancel button yet.
+ * (customer.subscription.trial_will_end). Links to Settings → Billing (Stripe
+ * portal) for self-serve cancel; replies go to support as a fallback.
  */
 export async function sendPremiumTrialEndingEmail(params: {
   toEmail: string

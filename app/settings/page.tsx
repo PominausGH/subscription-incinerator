@@ -8,6 +8,7 @@ import { CurrencySettings } from '@/components/settings/currency-settings'
 import { NotificationSettings } from '@/components/settings/notification-settings'
 import { HouseholdSettings } from '@/components/settings/household-settings'
 import { ChangePasswordForm } from '@/components/settings/change-password-form'
+import { ManageBillingButton } from '@/components/settings/manage-billing-button'
 
 export default async function SettingsPage() {
   const session = await auth()
@@ -23,6 +24,7 @@ export default async function SettingsPage() {
       emailProvider: true,
       oauthTokens: true,
       homeCurrency: true,
+      stripeCustomerId: true,
     },
   })
 
@@ -42,6 +44,17 @@ export default async function SettingsPage() {
       </div>
 
       <div className="space-y-6">
+        {user?.stripeCustomerId && (
+          <section id="billing" className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-semibold mb-4 text-gray-900">Billing</h2>
+            <p className="text-gray-800 mb-6">
+              Cancel Premium, update your card or download invoices. If you cancel during your free
+              trial, you won&apos;t be charged. Your free account and everything you track stay put.
+            </p>
+            <ManageBillingButton />
+          </section>
+        )}
+
         <section className="bg-white rounded-lg shadow p-6">
           <h2 className="text-xl font-semibold mb-4 text-gray-900">Email Scanning</h2>
           <p className="text-gray-800 mb-6">
